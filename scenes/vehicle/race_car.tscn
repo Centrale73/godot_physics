@@ -1,0 +1,152 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle/base_car.gd" id="1_h31ds"]
+[ext_resource type="Resource" path="res://resources/car_setups/low_poly_racer_setup.tres" id="2_sdml6"]
+[ext_resource type="PackedScene" path="res://assets/models/low_poly_chassis.glb" id="3_8ei8o"]
+[ext_resource type="Script" path="res://scripts/vehicle/shapecast_suspension.gd" id="4_taumy"]
+[ext_resource type="PackedScene" path="res://assets/models/low_poly_wheel.glb" id="5_7cea5"]
+[ext_resource type="Script" path="res://scripts/camera_follow.gd" id="6_ufonr"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="7_hew0d"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rvqte"]
+size = Vector3(1.66, 0.42, 3.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h31gu"]
+size = Vector3(1.02, 0.32, 1.45)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_tbc5c"]
+height = 0.22
+radius = 0.31
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_hymal"]
+height = 0.22
+radius = 0.31
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_wvyhk"]
+height = 0.22
+radius = 0.31
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ccil3"]
+height = 0.22
+radius = 0.31
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x3omn"]
+bg_color = Color(0.07, 0.09, 0.13, 0.82)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="RaceCar" type="RigidBody3D" unique_id=1197054344]
+collision_layer = 2
+mass = 950.0
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, -0.11, -0.09)
+script = ExtResource("1_h31ds")
+car_params = ExtResource("2_sdml6")
+
+[node name="ChassisCollision" type="CollisionShape3D" parent="." unique_id=148669031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, -0.02)
+shape = SubResource("BoxShape3D_rvqte")
+
+[node name="CabinCollision" type="CollisionShape3D" parent="." unique_id=1978868546]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0.04)
+shape = SubResource("BoxShape3D_h31gu")
+
+[node name="ChassisModel" type="Node3D" parent="." unique_id=1035050010 instance=ExtResource("3_8ei8o")]
+
+[node name="Wheel_fl" type="Node3D" parent="." unique_id=85335724]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, -0.05, -1.32)
+script = ExtResource("4_taumy")
+
+[node name="WheelCast" type="ShapeCast3D" parent="Wheel_fl" unique_id=298909932]
+transform = Transform3D(0.02792158, -0.9996101, 0, 0.9996101, 0.02792158, 0, 0, 0, 1, 0, 0.16, 0)
+shape = SubResource("CylinderShape3D_tbc5c")
+target_position = Vector3(-0.33986744, -0.009493337, 0)
+max_results = 4
+debug_shape_custom_color = Color(0.15, 0.82, 1, 1)
+
+[node name="WheelVisual" type="Node3D" parent="Wheel_fl" unique_id=1119578110]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+
+[node name="WheelMesh" type="Node3D" parent="Wheel_fl/WheelVisual" unique_id=1916033096 instance=ExtResource("5_7cea5")]
+
+[node name="Wheel_fr" type="Node3D" parent="." unique_id=1155575857]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, -0.05, -1.32)
+script = ExtResource("4_taumy")
+
+[node name="WheelCast" type="ShapeCast3D" parent="Wheel_fr" unique_id=25536936]
+transform = Transform3D(0.02792158, 0.9996101, 0, -0.9996101, 0.02792158, 0, 0, 0, 1, 0, 0.16, 0)
+shape = SubResource("CylinderShape3D_hymal")
+target_position = Vector3(0.33986744, -0.009493337, 0)
+max_results = 4
+debug_shape_custom_color = Color(0.15, 0.82, 1, 1)
+
+[node name="WheelVisual" type="Node3D" parent="Wheel_fr" unique_id=2107394235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+
+[node name="WheelMesh" type="Node3D" parent="Wheel_fr/WheelVisual" unique_id=696208239 instance=ExtResource("5_7cea5")]
+
+[node name="Wheel_bl" type="Node3D" parent="." unique_id=105029710]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, -0.05, 1.28)
+script = ExtResource("4_taumy")
+
+[node name="WheelCast" type="ShapeCast3D" parent="Wheel_bl" unique_id=1270052666]
+transform = Transform3D(0.02443221, -0.9997015, 0, 0.9997015, 0.02443221, 0, 0, 0, 1, 0, 0.16, 0)
+shape = SubResource("CylinderShape3D_wvyhk")
+target_position = Vector3(-0.33989853, -0.008306951, 0)
+max_results = 4
+debug_shape_custom_color = Color(0.15, 0.82, 1, 1)
+
+[node name="WheelVisual" type="Node3D" parent="Wheel_bl" unique_id=1467722377]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+
+[node name="WheelMesh" type="Node3D" parent="Wheel_bl/WheelVisual" unique_id=678678473 instance=ExtResource("5_7cea5")]
+
+[node name="Wheel_br" type="Node3D" parent="." unique_id=770148154]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, -0.05, 1.28)
+script = ExtResource("4_taumy")
+
+[node name="WheelCast" type="ShapeCast3D" parent="Wheel_br" unique_id=950435690]
+transform = Transform3D(0.02443221, 0.9997015, 0, -0.9997015, 0.02443221, 0, 0, 0, 1, 0, 0.16, 0)
+shape = SubResource("CylinderShape3D_ccil3")
+target_position = Vector3(0.33989853, -0.008306951, 0)
+max_results = 4
+debug_shape_custom_color = Color(0.15, 0.82, 1, 1)
+
+[node name="WheelVisual" type="Node3D" parent="Wheel_br" unique_id=2000575690]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+
+[node name="WheelMesh" type="Node3D" parent="Wheel_br/WheelVisual" unique_id=1519422579 instance=ExtResource("5_7cea5")]
+
+[node name="ChaseCamera" type="Camera3D" parent="." unique_id=1111339601]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 5.4)
+current = true
+fov = 68.0
+far = 1200.0
+script = ExtResource("6_ufonr")
+
+[node name="EngineSound" type="AudioStreamPlayer" parent="." unique_id=1659912933]
+
+[node name="Hud" type="CanvasLayer" parent="." unique_id=330147508]
+script = ExtResource("7_hew0d")
+
+[node name="PanelContainer" type="PanelContainer" parent="Hud" unique_id=1748957704]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 16.0
+offset_bottom = 16.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_x3omn")
+
+[node name="MarginContainer" type="MarginContainer" parent="Hud/PanelContainer" unique_id=576566937]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="TelemetryLabel" type="Label" parent="Hud/PanelContainer/MarginContainer" unique_id=1361127708]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
+text = "Initializing telemetry..."
