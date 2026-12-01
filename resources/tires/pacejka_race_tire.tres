@@ -4,10 +4,10 @@
 
 [resource]
 script = ExtResource("1_2al7t")
-pacejka_b = 10.5
-pacejka_c_lat = 1.38
-pacejka_c_long = 1.62
-pacejka_d = 1.05
-pacejka_e = -0.15
-load_sens0 = 1.62
-load_sens1 = 0.95
+pacejka_b = 9.0
+pacejka_c_lat = 1.3
+pacejka_c_long = 1.35
+pacejka_d = 1.08
+tire_rated_load = 5400.0
+load_sens0 = 1.45
+load_sens1 = 1.02

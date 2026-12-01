@@ -38,6 +38,8 @@ var engine_angular_vel: float = 0.0
 var rear_brake_torque: float = 0.0
 var front_brake_torque: float = 0.0
 var steering_amount: float = 0.0
+var sideslip_deg: float = 0.0
+var tc_active: bool = false
 
 var speedo: float = 0.0
 var chassis_speed_kmh: float = 0.0
@@ -50,7 +52,7 @@ var local_vel: Vector3 = Vector3.ZERO
 var z_vel: float = 0.0
 var x_vel: float = 0.0
 var spawn_transform: Transform3D
-var base_dry_mass: float = 900.0
+var base_dry_mass: float = 950.0
 
 @onready var wheel_fl: ShapeCastSuspension = $Wheel_fl as ShapeCastSuspension
 @onready var wheel_fr: ShapeCastSuspension = $Wheel_fr as ShapeCastSuspension
@@ -128,6 +130,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		shift_down()
 	elif event.is_action_pressed("ToggleTransmission"):
 		car_params.drivetrain_params.automatic = not car_params.drivetrain_params.automatic
+	elif event.is_action_pressed("ToggleAssists"):
+		car_params.assists_enabled = not car_params.assists_enabled
 	elif event.is_action_pressed("ResetCar"):
 		reset_car()
 
@@ -137,6 +141,7 @@ func reset_car() -> void:
 	angular_velocity = Vector3.ZERO
 	global_transform = spawn_transform
 	rpm = car_params.rpm_idle
+	steering_amount = 0.0
 	drivetrain.set_selected_gear(1 if car_params.drivetrain_params.automatic else 0)
 	for w in [wheel_fl, wheel_fr, wheel_bl, wheel_br]:
 		w.set_spin(0.0)
@@ -150,6 +155,14 @@ func _physics_process(delta: float) -> void:
 		handbrake_input = Input.get_action_strength("Handbrake")
 		clutch_input = Input.get_action_strength("Clutch")
 
+	local_vel = global_transform.basis.inverse() * linear_velocity
+	z_vel = -local_vel.z
+	x_vel = local_vel.x
+	chassis_speed_kmh = absf(z_vel) * 3.6
+
+	var beta_rad := atan2(x_vel, maxf(absf(z_vel), 1.5)) if z_vel >= -0.5 else 0.0
+	sideslip_deg = rad_to_deg(beta_rad)
+
 	# Auto-clutch assist below idle stall speed (kept in effective_clutch so raw clutch_input is never latched)
 	var effective_clutch := clutch_input
 	if absf(z_vel) < 3.5 and throttle_input < 0.08 and drivetrain.selected_gear != 0:
@@ -162,24 +175,42 @@ func _physics_process(delta: float) -> void:
 	front_brake_torque = brakes_torques.x
 	rear_brake_torque = brakes_torques.y + handbrake_input * car_params.max_handbrake_torque
 
-	local_vel = global_transform.basis.inverse() * linear_velocity
-	z_vel = -local_vel.z
-	x_vel = local_vel.x
-	chassis_speed_kmh = absf(z_vel) * 3.6
+	##### Speed-sensitive steering + pneumatic-trail self-aligning countersteer #####
+	var speed_steer_scale := 1.0 / (1.0 + pow(chassis_speed_kmh / 78.0, 1.30))
+	speed_steer_scale = maxf(speed_steer_scale, 0.24)
+	var raw_target := steering_input * speed_steer_scale
 
-	##### Steering with progressive speed-sensitive assist #####
-	var speed_steer_scale := lerpf(1.0, 0.52, clampf(chassis_speed_kmh / 180.0, 0.0, 1.0))
-	var target_steer := steering_input * speed_steer_scale
-	if target_steer < steering_amount:
-		steering_amount = maxf(steering_amount - car_params.steer_speed * delta, target_steer)
-	elif target_steer > steering_amount:
-		steering_amount = minf(steering_amount + car_params.steer_speed * delta, target_steer)
+	if raw_target < steering_amount:
+		steering_amount = maxf(steering_amount - car_params.steer_speed * delta, raw_target)
+	elif raw_target > steering_amount:
+		steering_amount = minf(steering_amount + car_params.steer_speed * delta, raw_target)
 
-	wheel_fl.steer(steering_amount, car_params.max_steer)
-	wheel_fr.steer(steering_amount, car_params.max_steer)
+	var final_steer_norm := steering_amount
+	if car_params.assists_enabled and z_vel > 4.0 and handbrake_input < 0.1:
+		# Self-aligning countersteer proportional to chassis sideslip angle beta:
+		# Note: sliding right (+x_vel -> +beta_rad) requires steering right (-steer in Godot +Y CCW)
+		# Wait: let's verify sign!
+		# SteerLeft is +1 -> rotation.y = +max_steer (turns nose LEFT, toward -X).
+		# If rear steps out to the RIGHT (+X), car nose points LEFT, velocity vector is to the RIGHT (+x_vel > 0, beta_rad > 0).
+		# To countersteer into a +X slide, front wheels must steer RIGHT (negative steer: -beta_rad)!
+		var counter_norm := clampf((-beta_rad / maxf(car_params.max_steer, 0.1)) * car_params.countersteer_assist, -0.85, 0.85)
+		final_steer_norm = clampf(steering_amount + counter_norm, -1.0, 1.0)
+
+	wheel_fl.steer(final_steer_norm, car_params.max_steer)
+	wheel_fr.steer(final_steer_norm, car_params.max_steer)
+
+	##### Progressive Traction Control (trims excess rear wheelspin when Assists ON & Handbrake OFF) #####
+	var effective_throttle := throttle_input
+	tc_active = false
+	if car_params.assists_enabled and handbrake_input < 0.1 and drivetrain.selected_gear > 0 and throttle_input > 0.1:
+		var max_rear_slip := maxf(-wheel_bl.slip_vec.y, -wheel_br.slip_vec.y)
+		if max_rear_slip > car_params.tc_slip_threshold:
+			var excess := (max_rear_slip - car_params.tc_slip_threshold) / 0.35
+			effective_throttle *= clampf(1.0 - excess * 0.78, 0.22, 1.0)
+			tc_active = true
 
 	##### Engine loop #####
-	torque_out = get_engine_torque(rpm, throttle_input)
+	torque_out = get_engine_torque(rpm, effective_throttle)
 	engine_net_torque = torque_out + clutch_reaction_torque
 
 	rpm += AV_2_RPM * delta * engine_net_torque / maxf(car_params.engine_moment, 0.05)
@@ -229,7 +260,7 @@ func _physics_process(delta: float) -> void:
 	susp_comp[0] = wheel_fr.apply_forces(prev_comp[1], delta)
 	susp_comp[1] = wheel_fl.apply_forces(prev_comp[0], delta)
 
-	apply_aero_forces()
+	apply_aero_and_stability_forces()
 
 
 func get_engine_torque(p_rpm: float, p_throttle: float) -> float:
@@ -297,7 +328,7 @@ func engage(delta: float, eff_clutch: float = 0.0) -> void:
 	speedo = absf(avg_front_spin * wheel_fl.tire_radius * 3.6)
 
 
-func apply_aero_forces() -> void:
+func apply_aero_and_stability_forces() -> void:
 	var spd := sqrt(x_vel * x_vel + z_vel * z_vel)
 	var q_area := 0.5 * car_params.air_density * car_params.frontal_area
 	var cdrag := q_area * car_params.cd
@@ -309,7 +340,16 @@ func apply_aero_forces() -> void:
 
 	apply_central_force(global_transform.basis.z * drag_z)
 	apply_central_force(global_transform.basis.x * drag_x)
-	apply_central_force(-global_transform.basis.y * downforce)
+	# Apply aero downforce slightly behind CoG (+0.12m rear aero balance, like the rear GT wing)
+	apply_force(-global_transform.basis.y * downforce, global_transform.basis * Vector3(0.0, 0.0, 0.12))
+
+	# Natural yaw-rate damping when grounded (prevents undamped yaw oscillation on keyboard release)
+	var grounded_count := int(wheel_fl.is_grounded()) + int(wheel_fr.is_grounded()) + int(wheel_bl.is_grounded()) + int(wheel_br.is_grounded())
+	if grounded_count >= 2 and car_params.yaw_stability_damping > 0.0 and handbrake_input < 0.1:
+		var local_ang := global_transform.basis.inverse() * angular_velocity
+		var damp_gain := car_params.yaw_stability_damping if car_params.assists_enabled else (car_params.yaw_stability_damping * 0.35)
+		var yaw_damp_torque := -local_ang.y * mass * damp_gain
+		apply_torque(global_transform.basis.y * yaw_damp_torque)
 
 
 func burn_fuel(delta: float) -> void:

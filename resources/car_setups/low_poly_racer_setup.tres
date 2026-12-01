@@ -1,86 +1,86 @@
 [gd_resource type="Resource" script_class="CarParameters" format=3]
 
-[ext_resource type="Script" path="res://scripts/vehicle/diff_params.gd" id="1_o3ou3"]
-[ext_resource type="Script" path="res://scripts/vehicle/drivetrain_params.gd" id="2_c1o8e"]
-[ext_resource type="Script" path="res://scripts/vehicle/car_params.gd" id="3_i6aks"]
-[ext_resource type="Script" path="res://scripts/vehicle/wheel_params.gd" id="4_6tcew"]
-[ext_resource type="Resource" path="res://resources/tires/pacejka_race_tire.tres" id="5_7g35l"]
-
-[sub_resource type="Resource" id="Resource_ude1p"]
-script = ExtResource("1_o3ou3")
-diff_type = 1
-
-[sub_resource type="Resource" id="Resource_15lcq"]
-script = ExtResource("1_o3ou3")
-diff_preload = 75.0
-coast_ratio = 1.35
+[ext_resource type="Script" path="res://scripts/vehicle/diff_params.gd" id="1_c1o8e"]
+[ext_resource type="Script" path="res://scripts/vehicle/drivetrain_params.gd" id="2_i6aks"]
+[ext_resource type="Script" path="res://scripts/vehicle/car_params.gd" id="3_6tcew"]
+[ext_resource type="Script" path="res://scripts/vehicle/wheel_params.gd" id="4_7g35l"]
+[ext_resource type="Resource" path="res://resources/tires/pacejka_rear_tire.tres" id="5_ude1p"]
+[ext_resource type="Resource" path="res://resources/tires/pacejka_race_tire.tres" id="6_15lcq"]
 
 [sub_resource type="Resource" id="Resource_7ksqp"]
-script = ExtResource("2_c1o8e")
-gear_ratios = Array[float]([3.15, 2.26, 1.74, 1.38, 1.13, 0.94])
-final_drive = 3.7
-reverse_ratio = 3.55
-gear_inertia = 0.08
-rear_diff = SubResource("Resource_15lcq")
-front_diff = SubResource("Resource_ude1p")
-center_diff = SubResource("Resource_ude1p")
+script = ExtResource("1_c1o8e")
+diff_type = 1
 
-[sub_resource type="Curve" id="Curve_8mumb"]
+[sub_resource type="Resource" id="Resource_8mumb"]
+script = ExtResource("1_c1o8e")
+diff_preload = 40.0
+power_ratio = 1.75
+coast_ratio = 1.15
+
+[sub_resource type="Resource" id="Resource_v01uo"]
+script = ExtResource("2_i6aks")
+gear_ratios = Array[float]([2.92, 2.14, 1.66, 1.34, 1.1, 0.92])
+final_drive = 3.55
+reverse_ratio = 3.4
+rear_diff = SubResource("Resource_8mumb")
+front_diff = SubResource("Resource_7ksqp")
+center_diff = SubResource("Resource_7ksqp")
+
+[sub_resource type="Curve" id="Curve_28msi"]
 _data = [Vector2(0, 0), 0.0, 0.8, 0, 0, Vector2(1, 1), 1.2, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="Curve" id="Curve_v01uo"]
+[sub_resource type="Curve" id="Curve_yvnfn"]
 _data = [Vector2(0, 0.62), 0.0, 0.0, 0, 0, Vector2(0.38, 0.92), 0.0, 0.0, 0, 0, Vector2(0.68, 1), 0.0, 0.0, 0, 0, Vector2(0.88, 0.91), 0.0, 0.0, 0, 0, Vector2(1, 0.72), 0.0, 0.0, 0, 0]
 point_count = 5
 
-[sub_resource type="Resource" id="Resource_28msi"]
-script = ExtResource("4_6tcew")
-tire_model = ExtResource("5_7g35l")
-spring_stiffness = 54.0
-bump = 5.4
-rebound = 7.0
-wheel_mass = 19.0
-anti_roll = 16.0
-camber_deg = 1.4
-
-[sub_resource type="Resource" id="Resource_yvnfn"]
-script = ExtResource("4_6tcew")
-tire_model = ExtResource("5_7g35l")
-spring_stiffness = 54.0
-bump = 5.4
-rebound = 7.0
-wheel_mass = 19.0
-anti_roll = 16.0
-camber_deg = 1.4
-
 [sub_resource type="Resource" id="Resource_jew1b"]
-script = ExtResource("4_6tcew")
-tire_model = ExtResource("5_7g35l")
-spring_stiffness = 50.0
-bump = 5.0
-rebound = 6.6
-wheel_mass = 17.5
-camber_deg = 1.6
+script = ExtResource("4_7g35l")
+tire_model = ExtResource("5_ude1p")
+wheel_mass = 19.0
+anti_roll = 12.0
+camber_deg = 1.4
 
 [sub_resource type="Resource" id="Resource_mgqs0"]
-script = ExtResource("4_6tcew")
-tire_model = ExtResource("5_7g35l")
-spring_stiffness = 50.0
-bump = 5.0
-rebound = 6.6
+script = ExtResource("4_7g35l")
+tire_model = ExtResource("5_ude1p")
+wheel_mass = 19.0
+anti_roll = 12.0
+camber_deg = 1.4
+
+[sub_resource type="Resource" id="Resource_ywhp6"]
+script = ExtResource("4_7g35l")
+tire_model = ExtResource("6_15lcq")
+spring_stiffness = 54.0
+bump = 5.4
+rebound = 7.0
 wheel_mass = 17.5
+anti_roll = 24.0
+camber_deg = 1.6
+
+[sub_resource type="Resource" id="Resource_dtt6x"]
+script = ExtResource("4_7g35l")
+tire_model = ExtResource("6_15lcq")
+spring_stiffness = 54.0
+bump = 5.4
+rebound = 7.0
+wheel_mass = 17.5
+anti_roll = 24.0
 camber_deg = 1.6
 
 [resource]
-script = ExtResource("3_i6aks")
-fuel_percentage = 80.0
-max_torque = 290.0
-torque_curve = SubResource("Curve_v01uo")
-throttle_model = SubResource("Curve_8mumb")
+script = ExtResource("3_6tcew")
+max_steer = 0.35
+ackermann = 0.15
+max_brake_force = 34000.0
+max_handbrake_torque = 3800.0
+torque_curve = SubResource("Curve_yvnfn")
+throttle_model = SubResource("Curve_28msi")
 engine_brake = 90.0
+engine_moment = 0.18
 clutch_friction = 440.0
-drivetrain_params = SubResource("Resource_7ksqp")
-wheel_params_fl = SubResource("Resource_jew1b")
-wheel_params_fr = SubResource("Resource_mgqs0")
-wheel_params_bl = SubResource("Resource_28msi")
-wheel_params_br = SubResource("Resource_yvnfn")
+drivetrain_params = SubResource("Resource_v01uo")
+wheel_params_fl = SubResource("Resource_ywhp6")
+wheel_params_fr = SubResource("Resource_dtt6x")
+wheel_params_bl = SubResource("Resource_jew1b")
+wheel_params_br = SubResource("Resource_mgqs0")

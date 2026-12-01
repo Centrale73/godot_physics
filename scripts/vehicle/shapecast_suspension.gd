@@ -195,14 +195,17 @@ func apply_forces(opposite_comp: float, delta: float) -> float:
 
 	y_force = maxf(0.0, spring_load_newton)
 
-	# Regularized slip angle (X) and longitudinal slip ratio (Y) for chatter-free low-speed behavior
-	var lat_denom := maxf(Vector2(local_vel.x, z_vel).length(), 1.25)
-	slip_vec.x = asin(clampf(-local_vel.x / lat_denom, -1.0, 1.0))
+	# Regularized slip angle (X) and bounded ISO longitudinal slip ratio (Y)
+	var planar_speed := Vector2(local_vel.x, z_vel).length()
+	var lat_denom := maxf(planar_speed, 2.2)
+	var low_speed_blend := clampf(planar_speed / 1.5, 0.0, 1.0)
+	slip_vec.x = asin(clampf(-local_vel.x / lat_denom, -1.0, 1.0)) * low_speed_blend
 	slip_vec.y = 0.0
 
 	if colliding:
-		var long_denom := maxf(absf(z_vel), 1.5)
-		slip_vec.y = (z_vel - spin * tire_radius) / long_denom
+		var wheel_rim_speed := spin * tire_radius
+		var long_denom := maxf(maxf(absf(z_vel), absf(wheel_rim_speed)), 2.5)
+		slip_vec.y = clampf((z_vel - wheel_rim_speed) / long_denom, -1.2, 1.2)
 
 		if spring_load_mm > 0.0:
 			y_force = maxf(0.0, y_force + anti_roll * (spring_load_mm - opposite_comp))

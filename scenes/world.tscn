@@ -21,24 +21,24 @@ ambient_light_source = 3
 ambient_light_sky_contribution = 0.75
 tonemap_mode = 2
 
-[node name="World" type="Node3D" unique_id=1214796824]
+[node name="World" type="Node3D" unique_id=1696934368]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1865609208]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1642738969]
 environment = SubResource("Environment_w7kh3")
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=599516514]
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1766869358]
 transform = Transform3D(0.81915206, 0.45198438, -0.35312894, 0, 0.6156615, 0.7880107, 0.57357645, -0.6455006, 0.5043204, 0, 0, 0)
 light_energy = 1.15
 shadow_enabled = true
 directional_shadow_max_distance = 220.0
 
-[node name="Track" type="Node3D" parent="." unique_id=1810234619 instance=ExtResource("1_k0juu")]
+[node name="Track" type="Node3D" parent="." unique_id=2013217151 instance=ExtResource("1_k0juu")]
 
-[node name="RaceCar" type="RigidBody3D" parent="." unique_id=1640451598 instance=ExtResource("2_71j4m")]
+[node name="RaceCar" type="RigidBody3D" parent="." unique_id=1197054344 instance=ExtResource("2_71j4m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 28)
 collision_layer = 2
-mass = 900.0
+mass = 950.0
 center_of_mass_mode = 1
-center_of_mass = Vector3(0, -0.08, 0.02)
+center_of_mass = Vector3(0, -0.11, -0.09)
 script = ExtResource("3_qfnet")
 car_params = ExtResource("4_i7141")
