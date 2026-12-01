@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/track.tscn" id="1_k0juu"]
+[ext_resource type="PackedScene" path="res://scenes/vehicle/race_car.tscn" id="2_71j4m"]
+[ext_resource type="Script" path="res://scripts/vehicle/base_car.gd" id="3_qfnet"]
+[ext_resource type="Resource" path="res://resources/car_setups/low_poly_racer_setup.tres" id="4_i7141"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_4mrxx"]
+sky_top_color = Color(0.24, 0.46, 0.78, 1)
+sky_horizon_color = Color(0.68, 0.78, 0.9, 1)
+ground_bottom_color = Color(0.2, 0.25, 0.2, 1)
+ground_horizon_color = Color(0.55, 0.62, 0.58, 1)
+
+[sub_resource type="Sky" id="Sky_7r4gi"]
+sky_material = SubResource("ProceduralSkyMaterial_4mrxx")
+
+[sub_resource type="Environment" id="Environment_w7kh3"]
+background_mode = 2
+sky = SubResource("Sky_7r4gi")
+ambient_light_source = 3
+ambient_light_sky_contribution = 0.75
+tonemap_mode = 2
+
+[node name="World" type="Node3D" unique_id=1214796824]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1865609208]
+environment = SubResource("Environment_w7kh3")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=599516514]
+transform = Transform3D(0.81915206, 0.45198438, -0.35312894, 0, 0.6156615, 0.7880107, 0.57357645, -0.6455006, 0.5043204, 0, 0, 0)
+light_energy = 1.15
+shadow_enabled = true
+directional_shadow_max_distance = 220.0
+
+[node name="Track" type="Node3D" parent="." unique_id=1810234619 instance=ExtResource("1_k0juu")]
+
+[node name="RaceCar" type="RigidBody3D" parent="." unique_id=1640451598 instance=ExtResource("2_71j4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 28)
+collision_layer = 2
+mass = 900.0
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, -0.08, 0.02)
+script = ExtResource("3_qfnet")
+car_params = ExtResource("4_i7141")

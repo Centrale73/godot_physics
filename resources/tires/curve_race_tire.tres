@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="CurveTireModel" format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle/tire_models/curve_tire_model.gd" id="1_vymqm"]
+
+[resource]
+script = ExtResource("1_vymqm")
+tire_stiffness = 0.68
