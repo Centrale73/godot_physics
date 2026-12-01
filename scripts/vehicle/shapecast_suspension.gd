@@ -58,6 +58,7 @@ func _ready() -> void:
 	if tire_model == null:
 		tire_model = PacejkaTireModel.new()
 	_configure_shapecast()
+	_build_debug_visualizer()
 
 
 func set_params(params: WheelSuspensionParameters) -> void:
@@ -287,3 +288,49 @@ func get_reaction_torque() -> float:
 
 func steer(input: float, max_steer: float) -> void:
 	rotation.y = max_steer * (input + (1.0 - cos(input * 0.5 * PI)) * ackermann)
+
+
+var _debug_mesh_instance: MeshInstance3D
+
+func _build_debug_visualizer() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = StandardMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.0, 0.9, 1.0)
+	mat.emission_enabled = true
+	mat.emission = Color(0.0, 0.9, 1.0)
+	mat.emission_energy_multiplier = 2.0
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_debug_mesh_instance = MeshInstance3D.new()
+	_debug_mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_debug_mesh_instance.material_override = mat
+	_debug_mesh_instance.name = "DebugWheelCylinder"
+	add_child(_debug_mesh_instance)
+	_update_debug_cylinder()
+
+func _update_debug_cylinder() -> void:
+	if _debug_mesh_instance == null:
+		return
+	if _debug_mesh_instance.mesh == null:
+		var im := ImmediateMesh.new()
+		im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+		var segs := 16
+		var r := tire_radius
+		var h := tire_width * 0.5
+		for i in range(segs):
+			var a0 := float(i) / segs * TAU
+			var a1 := float(i + 1) / segs * TAU
+			var y0 := cos(a0) * r
+			var z0 := sin(a0) * r
+			var y1 := cos(a1) * r
+			var z1 := sin(a1) * r
+			im.surface_add_vertex(Vector3(-h, y0, z0))
+			im.surface_add_vertex(Vector3(-h, y1, z1))
+			im.surface_add_vertex(Vector3(h, y1, z1))
+			im.surface_add_vertex(Vector3(-h, y0, z0))
+			im.surface_add_vertex(Vector3(h, y1, z1))
+			im.surface_add_vertex(Vector3(h, y0, z0))
+		im.surface_end()
+		_debug_mesh_instance.mesh = im
+	# Position at current suspension travel
+	_debug_mesh_instance.position = Vector3(0, -spring_curr_length - tire_radius * 0.5, 0)
+	_debug_mesh_instance.rotation = Vector3(0, 0, deg_to_rad(1.0 if position.x < 0.0 else -1.0) * camber_deg)
